@@ -2,13 +2,14 @@
 #  clean.ps1 — очистка артефактов сборки PyInstaller и кэша Python.
 #
 #  Удаляется СРАЗУ, без подтверждения:
-#    - build\, dist\
+#    - build\, dist\, installer_output\
 #    - __pycache__\ , *.pyc, *.pyo  (КРОМЕ .venv / .git / venv / env / node_modules)
 #    - %TEMP%\kolodec_emoji_icon.ico
 #
 #  С ключом -All дополнительно: *.spec
 #
-#  НЕ удаляется: *.py, config.json, readings.json, ico\, .venv\, .git\
+#  НЕ удаляется: *.py, *.exe (включая publisher.exe), config.json, 
+#                readings.json, version.json, ico\, .venv\, .git\
 #
 #  Использование:
 #    .\clean.ps1 -WhatIf              # сухой прогон: показать, что было бы удалено
@@ -39,7 +40,7 @@ if ($pyFiles.Count -eq 0) {
 }
 
 # Папки, которые НЕ трогаем при рекурсивном поиске
-$excludeDirs = @('\.venv\', '\venv\', '\env\', '\.git\', '\node_modules\', '\build\', '\dist\')
+$excludeDirs = @('\.venv\', '\venv\', '\env\', '\.git\', '\node_modules\', '\build\', '\dist\', '\installer_output\')
 
 function Test-Excluded {
     param([string]$FullName)
@@ -51,8 +52,8 @@ function Test-Excluded {
 
 $removedCount = 0
 
-# --- 1. build\ и dist\ (только в корне проекта) ---
-foreach ($d in @('build', 'dist')) {
+# --- 1. build\, dist\ и installer_output\ (только в корне проекта) ---
+foreach ($d in @('build', 'dist', 'installer_output')) {
     $full = Join-Path $root $d
     if (Test-Path -LiteralPath $full) {
         if ($PSCmdlet.ShouldProcess($full, 'Удалить папку')) {
@@ -108,5 +109,6 @@ if ($All) {
 }
 
 Write-Host ''
-Write-Host "=== Готово. Удалено объектов: $removedCount. .py, config.json, readings.json, ico\ и .venv\ сохранены. ===" -ForegroundColor Green
+Write-Host "=== Готово. Удалено объектов: $removedCount. ===" -ForegroundColor Green
+Write-Host "=== Сохранены: *.py, *.exe (в корне), config.json, readings.json, version.json, ico\ и .venv\ ===" -ForegroundColor Green
 Write-Host ''
