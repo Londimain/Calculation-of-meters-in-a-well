@@ -1,0 +1,41 @@
+# ============================================================
+#  .gitignore — файлы, которые Git должен игнорировать
+# ============================================================
+
+# --- Виртуальное окружение Python ---
+.venv/
+venv/
+env/
+
+# --- Кэш Python ---
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# --- Артефакты сборки PyInstaller ---
+build/
+dist/
+*.spec
+
+# --- Артефакты сборки Inno Setup ---
+installer_output/
+Output/
+
+# --- Локальные настройки и данные (очень важно!) ---
+config.json
+readings.json
+publisher_config.json
+version.json
+
+# --- Исполняемые файлы (собранные exe) ---
+*.exe
+publisher.exe
+kolodec.exe
+
+# --- Настройки редакторов и ОС ---
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
