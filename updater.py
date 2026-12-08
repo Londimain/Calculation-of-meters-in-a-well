@@ -128,7 +128,6 @@ def _show_update_dialog(latest_version, notes, download_url, net_dir):
     
     popup.open()
 
-
 def _download_and_run(download_url, net_dir):
     installer_path = net_dir / download_url
     
@@ -140,15 +139,19 @@ def _download_and_run(download_url, net_dir):
         # Копируем установщик во временную папку, чтобы его можно было запустить
         temp_dir = tempfile.gettempdir()
         temp_installer = os.path.join(temp_dir, download_url)
-        
-        # Используем shutil для копирования (работает для локальных и сетевых путей)
         shutil.copy2(str(installer_path), temp_installer)
         
+        # Показываем сообщение пользователю, что программа закроется
+        _show_msg("Обновление", "Программа будет закрыта для установки обновления.\nПосле завершения установки запустите её вручную.")
+        
         # Запускаем установщик
+        # Флаг shell=True помогает при запуске exe из некоторых сетевых папок
         subprocess.Popen([temp_installer], shell=True)
         
-        # Закрываем основное приложение
-        App.get_running_app().stop()
+        # Закрываем основное приложение через 1 секунду, 
+        # чтобы Popen успел передать управление установщику
+        from kivy.clock import Clock
+        Clock.schedule_once(lambda dt: App.get_running_app().stop(), 1.0)
         
     except Exception as e:
         _show_msg("Ошибка", f"Не удалось запустить обновление:\n{e}")
